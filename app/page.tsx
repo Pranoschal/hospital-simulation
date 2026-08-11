@@ -5,7 +5,6 @@ import { SimulationControls } from '../components/ui/SimulationControls';
 import { LegendPanel } from '../components/ui/LegendPanel';
 import { AgentRosterPanel } from '../components/ui/AgentRosterPanel';
 import { AgentInfoCard } from '../components/ui/AgentInfoCard';
-import { EventLogFeed } from '../components/ui/EventLogFeed';
 
 // Dynamically import client-only 3D Canvas component (ssr: false)
 const HospitalScene = dynamic(() => import('../components/scene/HospitalScene'), {
@@ -30,7 +29,6 @@ export default function Home() {
       <LegendPanel />
       <AgentRosterPanel />
       <AgentInfoCard />
-      <EventLogFeed />
     </main>
   );
 }
