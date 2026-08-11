@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSimStore } from '../../lib/sim/simulationStore';
-import { X, Clock, MapPin, User, Stethoscope, History, RefreshCw, MessageSquare } from 'lucide-react';
+import { X, Clock, MapPin, User, Stethoscope, History, RefreshCw, MessageSquare, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { ROOMS } from '../../lib/sim/mapData';
 
 export function AgentInfoCard() {
@@ -101,7 +101,7 @@ export function AgentInfoCard() {
         </div>
       )}
 
-      {/* Consultation Dialogue Feed (If active consultation) */}
+      {/* Consultation Dialogue Feed & Chat Bubbles */}
       {agent.dialogueHistory && agent.dialogueHistory.length > 0 && (
         <div className="mb-4 p-3 bg-purple-950/40 rounded-lg border border-purple-800/60">
           <div className="flex items-center justify-between text-xs font-bold text-purple-300 mb-2">
@@ -111,17 +111,52 @@ export function AgentInfoCard() {
             <span className="text-[9px] text-purple-400 font-mono">Groq Llama 3.3 70B</span>
           </div>
 
-          <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs custom-scrollbar">
-            {agent.dialogueHistory.map((d, i) => (
-              <div key={i} className="p-2 rounded bg-slate-900/80 border border-slate-800 text-[11px]">
-                <div className="font-bold text-sky-400 text-[10px]">{d.speaker} ({d.role})</div>
-                <div className="text-slate-200 mt-0.5 font-sans">"{d.text}"</div>
+          {/* Chief Complaint Sub-header if Patient */}
+          {agent.medicalComplaint && (
+            <div className="p-2 rounded bg-slate-950/70 border border-purple-900/60 text-[11px] mb-2">
+              <div className="font-bold text-purple-300 text-[10px] uppercase tracking-wider">
+                Chief Complaint: "{agent.medicalComplaint.chiefComplaint}"
               </div>
-            ))}
+              <div className="text-slate-300 text-[10px] italic mt-0.5">{agent.medicalComplaint.details}</div>
+            </div>
+          )}
+
+          {/* Chat Bubbles */}
+          <div className="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs custom-scrollbar">
+            {agent.dialogueHistory.map((d, i) => {
+              const isPatient = d.role === 'patient';
+              return (
+                <div key={i} className={`flex flex-col ${isPatient ? 'items-start' : 'items-end'}`}>
+                  <span className="text-[9px] font-bold text-slate-400 mb-0.5 px-0.5">
+                    {d.speaker} ({d.role})
+                  </span>
+                  <div
+                    className={`max-w-[90%] p-2 rounded-lg text-[11px] leading-relaxed shadow-sm ${
+                      isPatient
+                        ? 'bg-sky-950/80 text-sky-200 border border-sky-800/60 rounded-tl-none'
+                        : 'bg-purple-950/80 text-purple-200 border border-purple-800/60 rounded-tr-none'
+                    }`}
+                  >
+                    "{d.text}"
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="mt-2 text-[9px] italic text-slate-400 text-center">
-            * Illustrative dialogue, not real medical guidance.
+          {/* Doctor Clinical Suggestion Card */}
+          {agent.doctorSuggestion && (
+            <div className="mt-2.5 p-2 rounded bg-emerald-950/50 border border-emerald-800/80 text-[11px]">
+              <div className="font-bold text-emerald-400 text-[10px] uppercase tracking-wider flex items-center gap-1 mb-0.5">
+                <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Doctor's Clinical Suggestion
+              </div>
+              <div className="text-emerald-200 font-medium leading-snug">"{agent.doctorSuggestion}"</div>
+            </div>
+          )}
+
+          <div className="mt-2 text-[9px] italic text-slate-400 text-center flex items-center justify-center gap-1">
+            <ShieldAlert className="w-2.5 h-2.5 text-amber-400 shrink-0" />
+            <span>Illustrative dialogue — not real medical guidance.</span>
           </div>
         </div>
       )}
