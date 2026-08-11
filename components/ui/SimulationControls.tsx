@@ -18,9 +18,10 @@ export function SimulationControls() {
   const toggleAiMode = useSimStore((state) => state.toggleAiMode);
   const resetSimulation = useSimStore((state) => state.resetSimulation);
 
-  // Format sim time as MM:SS
-  const minutes = Math.floor(simTime / 60);
-  const seconds = Math.floor(simTime % 60);
+  // Format sim time as MM:SS (integer precision only to avoid microsecond rerenders)
+  const simSeconds = Math.floor(simTime);
+  const minutes = Math.floor(simSeconds / 60);
+  const seconds = simSeconds % 60;
   const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
   return (
@@ -75,12 +76,18 @@ export function SimulationControls() {
           }`}
           title="Toggle Groq LLM Agent Decision Engine"
         >
-          <Bot className={`w-4 h-4 ${aiMode ? 'text-purple-400 animate-bounce' : 'text-slate-500'}`} />
+          <Bot className={`w-4 h-4 ${aiMode ? 'text-purple-400' : 'text-slate-500'}`} />
           <span>AI Mode: {aiMode ? 'ON (Groq)' : 'OFF (Scripted)'}</span>
         </button>
 
-        {aiMode && inFlightCallCount > 0 && (
-          <span className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-950/80 text-[10px] font-mono text-purple-300 border border-purple-800 animate-pulse">
+        {aiMode && (
+          <span
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono transition-opacity duration-200 border ${
+              inFlightCallCount > 0
+                ? 'bg-purple-950/80 text-purple-300 border-purple-800 opacity-100'
+                : 'bg-transparent text-transparent border-transparent opacity-0 pointer-events-none'
+            }`}
+          >
             <Sparkles className="w-3 h-3 text-purple-400" />
             <span>{inFlightCallCount} thinking</span>
           </span>
